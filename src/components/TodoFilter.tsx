@@ -20,6 +20,7 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange }
           fontWeight: filter === 'all' ? 'bold' : 'normal',
         }}
         aria-label="Ver todas las tareas"
+        aria-pressed={filter === 'all'}
       >
         Todas
       </button>
@@ -35,6 +36,7 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange }
           fontWeight: filter === 'active' ? 'bold' : 'normal',
         }}
         aria-label="Ver tareas pendientes"
+        aria-pressed={filter === 'active'}
       >
         Pendientes
       </button>
@@ -50,6 +52,7 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange }
           fontWeight: filter === 'completed' ? 'bold' : 'normal',
         }}
         aria-label="Ver tareas completadas"
+        aria-pressed={filter === 'completed'}
       >
         Completadas
       </button>
