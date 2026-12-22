@@ -1,13 +1,16 @@
-import type { Filter } from '../types/todo'
+import type { Filter, Category } from '../types/todo'
+import { CATEGORIES } from '../types/todo'
 
 interface TodoFilterProps {
   filter: Filter
   onFilterChange: (newFilter: Filter) => void
+  categoryFilter: Category | 'all'
+  onCategoryFilterChange: (filter: Category | 'all') => void
 }
 
-export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange }) => {
+export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, categoryFilter, onCategoryFilterChange }) => {
   return (
-    <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '1rem' }}>
+    <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>
       <button
         onClick={() => onFilterChange('all')}
         style={{
@@ -56,6 +59,26 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange }
       >
         Completadas
       </button>
+      <select
+        aria-label="Filtrar por categoría"
+        value={categoryFilter === 'all' ? 'all' : categoryFilter ?? ''}
+        onChange={(e) => {
+          const value = e.target.value
+          if (value === 'all') {
+            onCategoryFilterChange('all')
+          } else if (value === '') {
+            onCategoryFilterChange(null)
+          } else {
+            onCategoryFilterChange(value as Category)
+          }
+        }}
+      >
+        <option value="all">Todas las categorías</option>
+        {CATEGORIES.map((c) => (
+          <option key={c.value} value={c.value}>{c.label}</option>
+        ))}
+        <option value="">Sin categoría</option>
+      </select>
     </div>
   )
 }

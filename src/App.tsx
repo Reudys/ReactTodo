@@ -9,8 +9,14 @@ function App() {
     addTodo,
     toggleTodo,
     removeTodo,
+    updateTodo,
+    setTodoPriority,
+    setDeadline,
+    setCategory,
     filter,
     setFilter,
+    categoryFilter,
+    setCategoryFilter,
     pendingCount,
     storageStatus,
   } = useTodos()
@@ -38,12 +44,21 @@ function App() {
 
       <TodoForm addTodo={addTodo} />
 
-      <TodoFilter filter={filter} onFilterChange={setFilter} />
+      <TodoFilter
+        filter={filter}
+        onFilterChange={setFilter}
+        categoryFilter={categoryFilter}
+        onCategoryFilterChange={setCategoryFilter}
+      />
 
       <TodoList
         visibleTodos={visibleTodos}
         toggleTodo={toggleTodo}
         removeTodo={removeTodo}
+        updateTodo={updateTodo}
+        setTodoPriority={setTodoPriority}
+        setDeadline={setDeadline}
+        setCategory={setCategory}
       />
 
       <div

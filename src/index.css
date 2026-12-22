@@ -388,3 +388,148 @@ main {
     justify-content: flex-start;
   }
 }
+
+.task-action-btn.edit {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+.task-action-btn.save {
+  color: var(--background);
+  background: var(--accent);
+}
+
+.task-action-btn.cancel {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+.task-edit-input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.task-edit-error {
+  color: var(--delete);
+  font-size: 0.8rem;
+}
+
+.task-priority {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.task-priority-indicator {
+  font-size: 0.75rem;
+}
+
+.task-priority-indicator.none {
+  color: var(--text-secondary);
+}
+
+.task-priority-indicator.low {
+  color: var(--complete);
+}
+
+.task-priority-indicator.medium {
+  color: var(--accent);
+}
+
+.task-priority-indicator.high {
+  color: var(--delete);
+}
+
+.task-priority-select {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.priority-select {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.task-deadline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.task-deadline-text {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.task-deadline-overdue {
+  font-size: 0.75rem;
+  color: var(--delete);
+}
+
+.task-deadline-input {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.task-quitar-deadline {
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.deadline-input {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.task-category {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.task-category-indicator {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.task-category-select {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}

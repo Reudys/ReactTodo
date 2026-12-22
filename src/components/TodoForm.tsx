@@ -1,21 +1,44 @@
 import * as React from 'react'
 
+import type { Priority, Category } from '../types/todo'
+import { CATEGORIES } from '../types/todo'
+
 interface TodoFormProps {
-  addTodo: (text: string) => void
+  addTodo: (text: string, priority?: Priority, deadline?: string | null, category?: Category) => void
 }
 
 export const TodoForm: React.FC<TodoFormProps> = ({ addTodo }) => {
   const [text, setText] = React.useState<string>('')
+  const [priority, setPriority] = React.useState<Priority>(null)
+  const [deadline, setDeadline] = React.useState<string>('')
+  const [category, setCategory] = React.useState<Category>(null)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value)
   }
 
+  const handleDeadlineChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setDeadline(e.target.value)
+  }
+
+  const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value
+    setCategory(value === '' ? null : (value as Category))
+  }
+
+  const handlePriorityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value
+    setPriority(value === '' ? null : (value as Priority))
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!text.trim()) return
-    addTodo(text)
+    addTodo(text, priority, deadline === '' ? null : deadline, category)
     setText('')
+    setPriority(null)
+    setDeadline('')
+    setCategory(null)
   }
 
   return (
@@ -36,6 +59,38 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo }) => {
             Agregar
           </button>
         </div>
+        <select
+          id="todo-priority"
+          className="priority-select"
+          aria-label="Prioridad"
+          value={priority ?? ''}
+          onChange={handlePriorityChange}
+        >
+          <option value="">Sin prioridad</option>
+          <option value="low">Baja</option>
+          <option value="medium">Media</option>
+          <option value="high">Alta</option>
+        </select>
+        <input
+          id="todo-deadline"
+          type="date"
+          className="deadline-input"
+          aria-label="Fecha límite"
+          value={deadline}
+          onChange={handleDeadlineChange}
+        />
+        <select
+          id="todo-category"
+          className="priority-select"
+          aria-label="Categoría"
+          value={category ?? ''}
+          onChange={handleCategoryChange}
+        >
+          <option value="">Sin categoría</option>
+          {CATEGORIES.map((c) => (
+            <option key={c.value} value={c.value}>{c.label}</option>
+          ))}
+        </select>
       </div>
     </form>
   )
