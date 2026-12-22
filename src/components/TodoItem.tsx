@@ -8,45 +8,35 @@ interface TodoItemProps {
 
 export const TodoItem: React.FC<TodoItemProps> = ({ todo, toggleTodo, removeTodo }) => {
   return (
-    <li key={todo.id} style={{ marginBottom: '0.5rem', paddingBottom: '0.5rem', borderBottom: '1px solid #eee' }}>
-      <span
-        style={{
-          textDecoration: todo.completed ? 'line-through' : 'none',
-          opacity: todo.completed ? 0.6 : 1,
-          cursor: 'pointer',
-        }}
-      >
-        {todo.text}
-      </span>
-      <small style={{ color: '#666' }}>{new Date(todo.createdAt).toLocaleDateString()}</small>
-      <div style={{ marginTop: '0.25rem', display: 'flex', gap: '0.5rem' }}>
+    <li className="task-item">
+      <div className="task-content">
+        <span className={todo.completed ? 'task-text completed' : 'task-text'}>
+          {todo.text}
+        </span>
+        <small className="task-meta">{new Date(todo.createdAt).toLocaleDateString()}</small>
+      </div>
+      <div className="task-actions">
+        {todo.completed ? (
+          <button
+            className="task-action-btn undo"
+            type="button"
+            onClick={() => toggleTodo(todo.id)}
+          >
+            Deshacer
+          </button>
+        ) : (
+          <button
+            className="task-action-btn done"
+            type="button"
+            onClick={() => toggleTodo(todo.id)}
+          >
+            Completar
+          </button>
+        )}
         <button
-          onClick={() => toggleTodo(todo.id)}
-          style={{
-            padding: '0.2rem 0.5rem',
-            background: '#4caf50',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '0.75rem',
-          }}
-          title="Marcar como completada/pendiente"
-        >
-          {todo.completed ? 'Deshacer' : 'Completar'}
-        </button>
-        <button
+          className="task-action-btn delete"
+          type="button"
           onClick={() => removeTodo(todo.id)}
-          style={{
-            padding: '0.2rem 0.5rem',
-            background: '#f44336',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '0.75rem',
-          }}
-          title="Eliminar tarea"
         >
           Eliminar
         </button>

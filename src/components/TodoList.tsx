@@ -13,11 +13,7 @@ export const TodoList: React.FC<TodoListProps> = ({ visibleTodos, toggleTodo, re
   }
 
   return (
-    <ul style={{
-      listStyle: 'none',
-      padding: 0,
-      margin: 0,
-    }}>
+    <ul className="task-list">
       {visibleTodos.map((todo: Todo) => (
         <TodoItem
           key={todo.id}

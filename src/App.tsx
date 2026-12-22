@@ -1,43 +1,59 @@
 import { useTodos } from './hooks/useTodos'
-import './App.css'
 import { TodoForm } from './components/TodoForm'
 import { TodoList } from './components/TodoList'
 import { TodoFilter } from './components/TodoFilter'
 
 function App() {
-  const { visibleTodos, addTodo, toggleTodo, removeTodo, filter, setFilter, pendingCount, storageStatus } = useTodos()
+  const {
+    visibleTodos,
+    addTodo,
+    toggleTodo,
+    removeTodo,
+    filter,
+    setFilter,
+    pendingCount,
+    storageStatus,
+  } = useTodos()
 
-  // Mapeo de estados de almacenamiento a mensajes y styles
-  // Refleja el resultado real de las operaciones de persistencia
-  const statusMap: Record<'empty' | 'valid' | 'invalid' | 'unavailable', {
-    text: string,
-    color: string,
-    fontSize: string,
-  }> = {
-    empty: { text: 'Almacenamiento vacío', color: '#666', fontSize: '0.65rem' },
-    valid: { text: 'Datos guardados', color: '#4caf50', fontSize: '0.65rem' },
-    invalid: { text: 'Datos inválidos', color: '#f44336', fontSize: '0.65rem' },
-    unavailable: { text: 'Sin persistencia', color: '#f44336', fontSize: '0.65rem' },
-  }
-
-  const status = statusMap[storageStatus]
+  const storageStatusMap = {
+    empty: 'Almacenamiento vacío',
+    valid: 'Datos guardados',
+    invalid: 'Datos inválidos',
+    unavailable: 'Sin persistencia',
+  } as const
 
   return (
     <main>
-      <h1>Mi lista de tareas</h1>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <span style={{ marginRight: '1rem', fontWeight: 'bold' }}>Tareas pendientes: {pendingCount}</span>
-        <span style={{ marginLeft: '1rem', fontSize: status.fontSize, color: status.color, whiteSpace: 'nowrap' }} aria-live="polite" aria-label={status.text}>
-          {status.text}
-        </span>
-        <TodoFilter filter={filter} onFilterChange={setFilter} />
+      <header className="app-header">
+        <h1>Warm Notes</h1>
+        <p>Mi lista de tareas personales</p>
+      </header>
+
+      <div className="stats-summary">
+        <div className="stat-card pending">
+          <span className="number">{pendingCount}</span>
+          <span className="label">Tareas pendientes</span>
+        </div>
       </div>
+
       <TodoForm addTodo={addTodo} />
+
+      <TodoFilter filter={filter} onFilterChange={setFilter} />
+
       <TodoList
         visibleTodos={visibleTodos}
         toggleTodo={toggleTodo}
         removeTodo={removeTodo}
       />
+
+      <div
+        className="storage-indicator"
+        {...{ status: storageStatus }}
+        aria-live="polite"
+      >
+        <span className="dot" aria-hidden="true" />
+        {storageStatusMap[storageStatus]}
+      </div>
     </main>
   )
 }

@@ -19,33 +19,23 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo }) => {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ marginBottom: '1.5rem' }}>
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
-        <input
-          type="text"
-          value={text}
-          onChange={handleChange}
-          placeholder="Escribe una tarea..."
-          style={{
-            flex: 1,
-            padding: '0.5rem',
-            border: '1px solid #ccc',
-            borderRadius: '4px',
-          }}
-        />
-        <button
-          type="submit"
-          style={{
-            padding: '0.5rem 1rem',
-            background: '#0066cc',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-          }}
-        >
-          Agregar
-        </button>
+    <form className="add-task-form" onSubmit={handleSubmit}>
+      <div className="form-group">
+        <label htmlFor="todo-input" className="hint">
+          Nueva tarea
+        </label>
+        <div className="input-wrapper">
+          <input
+            id="todo-input"
+            type="text"
+            value={text}
+            onChange={handleChange}
+            placeholder="Escribe una tarea..."
+          />
+          <button type="submit">
+            Agregar
+          </button>
+        </div>
       </div>
     </form>
   )
