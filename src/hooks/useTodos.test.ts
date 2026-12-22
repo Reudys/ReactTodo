@@ -876,4 +876,224 @@ describe("useTodos", () => {
       expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1"]);
     });
   });
+
+  describe("K. Búsqueda y ordenamiento", () => {
+    const seedTodos = (todos: Array<Record<string, unknown>>) => {
+      localStorage.setItem(
+        "todos-v1",
+        JSON.stringify({ version: 1, todos }),
+      );
+    };
+
+    it("K1: Búsqueda exacta (case-insensitive) encuentra la tarea", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSearchQuery("task 1");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1"]);
+    });
+
+    it("K2: Búsqueda parcial encuentra coincidencias", () => {
+      seedTodos([
+        { id: "1", text: "Comprar leche", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Comprar pan", completed: false, createdAt: 2000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSearchQuery("leche");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Comprar leche"]);
+    });
+
+    it("K3: Búsqueda no distingue mayúsculas/minúsculas", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSearchQuery("TASK 1");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1"]);
+    });
+
+    it("K4: Consulta vacía no filtra", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Task 2", completed: false, createdAt: 2000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1", "Task 2"]);
+    });
+
+    it("K5: Ausencia de resultados", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSearchQuery("zzz");
+      });
+      expect(result.current.visibleTodos).toEqual([]);
+    });
+
+    it("K6: Orden original conserva el orden de state.todos", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Task 2", completed: false, createdAt: 2000, priority: null, deadline: null, category: null },
+        { id: "3", text: "Task 3", completed: false, createdAt: 3000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1", "Task 2", "Task 3"]);
+    });
+
+    it("K7: recent ordena por createdAt descendente", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Task 2", completed: false, createdAt: 2000, priority: null, deadline: null, category: null },
+        { id: "3", text: "Task 3", completed: false, createdAt: 3000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSortMode("recent");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 3", "Task 2", "Task 1"]);
+    });
+
+    it("K8: oldest ordena por createdAt ascendente", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Task 2", completed: false, createdAt: 2000, priority: null, deadline: null, category: null },
+        { id: "3", text: "Task 3", completed: false, createdAt: 3000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSortMode("oldest");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1", "Task 2", "Task 3"]);
+    });
+
+    it("K9: deadline_asc ordena por fecha límite próxima y sin fecha al final", () => {
+      seedTodos([
+        { id: "1", text: "Con fecha lejana", completed: false, createdAt: 1000, priority: null, deadline: "2026-12-25", category: null },
+        { id: "2", text: "Con fecha próxima", completed: false, createdAt: 2000, priority: null, deadline: "2026-12-20", category: null },
+        { id: "3", text: "Sin fecha", completed: false, createdAt: 3000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSortMode("deadline_asc");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Con fecha próxima", "Con fecha lejana", "Sin fecha"]);
+    });
+
+    it("K10: deadline_desc ordena por fecha límite más lejana primero y sin fecha al final", () => {
+      seedTodos([
+        { id: "1", text: "Con fecha lejana", completed: false, createdAt: 1000, priority: null, deadline: "2026-12-25", category: null },
+        { id: "2", text: "Con fecha próxima", completed: false, createdAt: 2000, priority: null, deadline: "2026-12-20", category: null },
+        { id: "3", text: "Sin fecha", completed: false, createdAt: 3000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSortMode("deadline_desc");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Con fecha lejana", "Con fecha próxima", "Sin fecha"]);
+    });
+
+    it("K11: priority ordena alta > media > baja > sin prioridad", () => {
+      seedTodos([
+        { id: "1", text: "Sin prioridad", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Baja", completed: false, createdAt: 2000, priority: "low", deadline: null, category: null },
+        { id: "3", text: "Media", completed: false, createdAt: 3000, priority: "medium", deadline: null, category: null },
+        { id: "4", text: "Alta", completed: false, createdAt: 4000, priority: "high", deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSortMode("priority");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Alta", "Media", "Baja", "Sin prioridad"]);
+    });
+
+    it("K12: Aplicar un ordenamiento no modifica el array original state.todos", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Task 2", completed: false, createdAt: 2000, priority: null, deadline: null, category: null },
+        { id: "3", text: "Task 3", completed: false, createdAt: 3000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      const originalOrder = result.current.todos.map((t) => t.id);
+      act(() => {
+        result.current.setSortMode("recent");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 3", "Task 2", "Task 1"]);
+      expect(result.current.todos.map((t) => t.id)).toEqual(originalOrder);
+    });
+
+    it("K13: Tareas con la misma fecha límite conservan su orden original", () => {
+      seedTodos([
+        { id: "1", text: "Tarea A", completed: false, createdAt: 1000, priority: null, deadline: "2026-12-25", category: null },
+        { id: "2", text: "Tarea B", completed: false, createdAt: 2000, priority: null, deadline: "2026-12-25", category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSortMode("deadline_asc");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Tarea A", "Tarea B"]);
+    });
+
+    it("K14: Tareas con la misma prioridad conservan su orden original", () => {
+      seedTodos([
+        { id: "1", text: "Tarea A", completed: false, createdAt: 1000, priority: "low", deadline: null, category: null },
+        { id: "2", text: "Tarea B", completed: false, createdAt: 2000, priority: "low", deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSortMode("priority");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Tarea A", "Tarea B"]);
+    });
+
+    it("K15: Búsqueda + filtro de estado (Pendientes)", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Task 2", completed: true, createdAt: 2000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSearchQuery("Task");
+        result.current.setFilter("active");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1"]);
+    });
+
+    it("K16: Búsqueda + filtro de categoría", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: "trabajo" },
+        { id: "2", text: "Task 2", completed: false, createdAt: 2000, priority: null, deadline: null, category: "personal" },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSearchQuery("Task");
+        result.current.setCategoryFilter("trabajo");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1"]);
+    });
+
+    it("K17: Combinación de búsqueda, filtro de estado, filtro de categoría y ordenamiento", () => {
+      seedTodos([
+        { id: "1", text: "Task 1", completed: false, createdAt: 3000, priority: null, deadline: null, category: "trabajo" },
+        { id: "2", text: "Task 2", completed: true, createdAt: 2000, priority: null, deadline: null, category: "trabajo" },
+        { id: "3", text: "Task 3", completed: false, createdAt: 1000, priority: null, deadline: null, category: "personal" },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.setSearchQuery("Task");
+        result.current.setFilter("active");
+        result.current.setCategoryFilter("trabajo");
+        result.current.setSortMode("recent");
+      });
+      expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1"]);
+    });
+  });
 });

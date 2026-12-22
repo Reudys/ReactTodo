@@ -17,6 +17,10 @@ function App() {
     setFilter,
     categoryFilter,
     setCategoryFilter,
+    searchQuery,
+    setSearchQuery,
+    sortMode,
+    setSortMode,
     pendingCount,
     storageStatus,
   } = useTodos()
@@ -49,6 +53,10 @@ function App() {
         onFilterChange={setFilter}
         categoryFilter={categoryFilter}
         onCategoryFilterChange={setCategoryFilter}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        sortMode={sortMode}
+        onSortModeChange={setSortMode}
       />
 
       <TodoList

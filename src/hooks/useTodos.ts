@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 
-import type { Todo, Filter, Priority, Category } from '../types/todo'
+import type { Todo, Filter, Priority, Category, SortMode } from '../types/todo'
 import { CATEGORIES } from '../types/todo'
 
 const STORAGE_KEY = 'todos-v1'
@@ -67,6 +67,44 @@ function isValidCategory(value: unknown): value is Category {
   if (value === null) return true
   if (typeof value !== 'string') return false
   return (CATEGORIES as readonly { value: string }[]).some((c) => c.value === value)
+}
+
+/**
+ * Compara dos tareas por fecha límite (ascendente).
+ * Las tareas sin fecha límite van al final.
+ */
+function compareDeadline(a: Todo, b: Todo): number {
+  if (a.deadline === null && b.deadline === null) return 0
+  if (a.deadline === null) return 1
+  if (b.deadline === null) return -1
+  return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0
+}
+
+/**
+ * Compara dos tareas por fecha límite descendente.
+ * Las tareas sin fecha límite van al final.
+ */
+function compareDeadlineDesc(a: Todo, b: Todo): number {
+  if (a.deadline === null && b.deadline === null) return 0
+  if (a.deadline === null) return 1
+  if (b.deadline === null) return -1
+  if (a.deadline > b.deadline) return -1
+  if (a.deadline < b.deadline) return 1
+  return 0
+}
+
+/**
+ * Compara dos tareas por prioridad: alta > media > baja > sin prioridad.
+ * El orden de llegada se conserva para valores iguales (sort estable).
+ */
+function priorityCompare(a: Todo, b: Todo): number {
+  const rank = (t: Todo): number => {
+    if (t.priority === 'high') return 0
+    if (t.priority === 'medium') return 1
+    if (t.priority === 'low') return 2
+    return 3
+  }
+  return rank(a) - rank(b)
 }
 
 /**
@@ -172,6 +210,10 @@ export interface UseTodosReturn {
   pendingCount: number
   categoryFilter: Category | 'all'
   setCategoryFilter: (filter: Category | 'all') => void
+  searchQuery: string
+  setSearchQuery: (query: string) => void
+  sortMode: SortMode
+  setSortMode: (mode: SortMode) => void
   storageStatus: 'empty' | 'valid' | 'invalid' | 'unavailable'
 }
 
@@ -206,6 +248,10 @@ export function useTodos(): UseTodosReturn {
   const [filter, setFilter] = useState<Filter>('all')
   // Filtro independiente de categoría: 'all' significa todas las categorías
   const [categoryFilter, setCategoryFilter] = useState<Category | 'all'>( 'all' )
+  // Búsqueda por texto (vacía = sin filtro)
+  const [searchQuery, setSearchQuery] = useState<string>('')
+  // Ordenamiento de la lista visible
+  const [sortMode, setSortMode] = useState<SortMode>('original')
 
   // Add todo: marca hay cambios sin guardar y actualiza la lista
   const addTodo = useCallback((text: string, priority: Priority = null, deadline: string | null = null, category: Category = null) => {
@@ -367,18 +413,51 @@ export function useTodos(): UseTodosReturn {
   // Memoized visibleTodos basado en el estado actual
   // Combina el filtro de estado (filter) con el filtro de categoría (categoryFilter) mediante AND
   const visibleTodos = useMemo(() => {
+    // 1. Búsqueda por texto (coincidencia parcial, sin distinguir mayúsculas)
     let list: Todo[]
-    switch (filter) {
-      case 'all': list = state.todos; break
-      case 'active': list = state.todos.filter((t: Todo) => !t.completed); break
-      case 'completed': list = state.todos.filter((t: Todo) => t.completed); break
-      default: list = state.todos
+    const query = searchQuery.trim()
+    if (query !== '') {
+      const q = query.toLowerCase()
+      list = state.todos.filter((t: Todo) => t.text.toLowerCase().includes(q))
+    } else {
+      list = state.todos
     }
+    // 2. Filtro de estado
+    switch (filter) {
+      case 'active': list = list.filter((t: Todo) => !t.completed); break
+      case 'completed': list = list.filter((t: Todo) => t.completed); break
+      default: break
+    }
+    // 3. Filtro de categoría
     if (categoryFilter !== 'all') {
       list = list.filter((t: Todo) => t.category === categoryFilter)
     }
+    // 4. Ordenamiento (copia antes de ordenar; nunca mutar state.todos)
+    if (sortMode !== 'original') {
+      const sorted = [...list]
+      switch (sortMode) {
+        case 'recent':
+          sorted.sort((a: Todo, b: Todo) => b.createdAt - a.createdAt)
+          break
+        case 'oldest':
+          sorted.sort((a: Todo, b: Todo) => a.createdAt - b.createdAt)
+          break
+        case 'deadline_asc':
+          sorted.sort((a: Todo, b: Todo) => compareDeadline(a, b))
+          break
+        case 'deadline_desc':
+          sorted.sort((a: Todo, b: Todo) => compareDeadlineDesc(a, b))
+          break
+        case 'priority':
+          sorted.sort(priorityCompare)
+          break
+        default:
+          break
+      }
+      list = sorted
+    }
     return list
-  }, [filter, categoryFilter, state.todos])
+  }, [filter, categoryFilter, searchQuery, sortMode, state.todos])
 
   // Contador de tareas pendientes (independiente del filtro activo)
   const pendingCount = state.todos.filter((t: Todo) => !t.completed).length
@@ -398,6 +477,10 @@ export function useTodos(): UseTodosReturn {
     visibleTodos,
     categoryFilter,
     setCategoryFilter,
+    searchQuery,
+    setSearchQuery,
+    sortMode,
+    setSortMode,
     storageStatus: state.storageStatus,
   }
 }

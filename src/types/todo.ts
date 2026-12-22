@@ -4,6 +4,8 @@ export type Priority = 'low' | 'medium' | 'high' | null
 
 export type Category = 'trabajo' | 'personal' | 'estudios' | 'hogar' | null
 
+export type SortMode = 'original' | 'recent' | 'oldest' | 'deadline_asc' | 'deadline_desc' | 'priority'
+
 export const CATEGORIES = [
   { value: 'trabajo', label: 'Trabajo' },
   { value: 'personal', label: 'Personal' },

@@ -1,4 +1,4 @@
-import type { Filter, Category } from '../types/todo'
+import type { Filter, Category, SortMode } from '../types/todo'
 import { CATEGORIES } from '../types/todo'
 
 interface TodoFilterProps {
@@ -6,11 +6,15 @@ interface TodoFilterProps {
   onFilterChange: (newFilter: Filter) => void
   categoryFilter: Category | 'all'
   onCategoryFilterChange: (filter: Category | 'all') => void
+  searchQuery: string
+  onSearchQueryChange: (query: string) => void
+  sortMode: SortMode
+  onSortModeChange: (mode: SortMode) => void
 }
 
-export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, categoryFilter, onCategoryFilterChange }) => {
+export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, categoryFilter, onCategoryFilterChange, searchQuery, onSearchQueryChange, sortMode, onSortModeChange }) => {
   return (
-    <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>
+    <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
       <button
         onClick={() => onFilterChange('all')}
         style={{
@@ -78,6 +82,31 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, 
           <option key={c.value} value={c.value}>{c.label}</option>
         ))}
         <option value="">Sin categoría</option>
+      </select>
+      <input
+        type="text"
+        aria-label="Buscar tareas"
+        placeholder="Buscar tareas..."
+        value={searchQuery}
+        onChange={(e) => onSearchQueryChange(e.target.value)}
+        style={{
+          padding: '0.5rem 1rem',
+          border: '1px solid #0066cc',
+          borderRadius: '4px',
+          minWidth: '180px',
+        }}
+      />
+      <select
+        aria-label="Ordenar tareas"
+        value={sortMode}
+        onChange={(e) => onSortModeChange(e.target.value as SortMode)}
+      >
+        <option value="original">Orden original</option>
+        <option value="recent">Más recientes primero</option>
+        <option value="oldest">Más antiguas primero</option>
+        <option value="deadline_asc">Fecha límite más próxima</option>
+        <option value="deadline_desc">Fecha límite más lejana</option>
+        <option value="priority">Prioridad</option>
       </select>
     </div>
   )
