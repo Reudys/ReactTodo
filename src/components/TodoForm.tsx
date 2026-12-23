@@ -5,9 +5,10 @@ import { CATEGORIES } from '../types/todo'
 
 interface TodoFormProps {
   addTodo: (text: string, priority?: Priority, deadline?: string | null, category?: Category) => void
+  onCancel?: () => void
 }
 
-export const TodoForm: React.FC<TodoFormProps> = ({ addTodo }) => {
+export const TodoForm: React.FC<TodoFormProps> = ({ addTodo, onCancel }) => {
   const [text, setText] = React.useState<string>('')
   const [priority, setPriority] = React.useState<Priority>(null)
   const [deadline, setDeadline] = React.useState<string>('')
@@ -58,6 +59,11 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo }) => {
           <button type="submit">
             Agregar
           </button>
+          {onCancel && (
+            <button type="button" onClick={onCancel}>
+              Cancelar
+            </button>
+          )}
         </div>
         <select
           id="todo-priority"

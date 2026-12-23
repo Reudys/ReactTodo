@@ -1,4 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+
+import type { Priority, Category } from './types/todo'
 
 import { useTodos } from './hooks/useTodos'
 import { computeStats } from './hooks/useStats'
@@ -6,6 +8,14 @@ import { TodoForm } from './components/TodoForm'
 import { TodoList } from './components/TodoList'
 import { TodoFilter } from './components/TodoFilter'
 import { TodoStats } from './components/TodoStats'
+
+type Section = 'tasks' | 'create' | 'stats'
+
+const NAV_ITEMS: Array<{ id: Section; label: string }> = [
+  { id: 'tasks', label: 'Tareas' },
+  { id: 'create', label: 'Crear' },
+  { id: 'stats', label: 'Estadísticas' },
+]
 
 function App() {
   const {
@@ -29,7 +39,14 @@ function App() {
     storageStatus,
   } = useTodos()
 
+  const [activeSection, setActiveSection] = useState<Section>('tasks')
+
   const stats = useMemo(() => computeStats(todos), [todos])
+
+  const handleAddTodo = (text: string, priority?: Priority, deadline?: string | null, category?: Category) => {
+    addTodo(text, priority, deadline, category)
+    setActiveSection('tasks')
+  }
 
   const storageStatusMap = {
     empty: 'Almacenamiento vacío',
@@ -45,30 +62,55 @@ function App() {
         <p>Mi lista de tareas personales</p>
       </header>
 
-      <TodoStats stats={stats} />
+      <nav className="app-nav" aria-label="Navegación principal">
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={activeSection === item.id ? 'app-nav-button active' : 'app-nav-button'}
+            aria-current={activeSection === item.id ? 'page' : undefined}
+            onClick={() => setActiveSection(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
 
-      <TodoForm addTodo={addTodo} />
+      {activeSection === 'tasks' && (
+        <>
+          <TodoFilter
+            filter={filter}
+            onFilterChange={setFilter}
+            categoryFilter={categoryFilter}
+            onCategoryFilterChange={setCategoryFilter}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            sortMode={sortMode}
+            onSortModeChange={setSortMode}
+          />
 
-      <TodoFilter
-        filter={filter}
-        onFilterChange={setFilter}
-        categoryFilter={categoryFilter}
-        onCategoryFilterChange={setCategoryFilter}
-        searchQuery={searchQuery}
-        onSearchQueryChange={setSearchQuery}
-        sortMode={sortMode}
-        onSortModeChange={setSortMode}
-      />
+          <TodoList
+            visibleTodos={visibleTodos}
+            toggleTodo={toggleTodo}
+            removeTodo={removeTodo}
+            updateTodo={updateTodo}
+            setTodoPriority={setTodoPriority}
+            setDeadline={setDeadline}
+            setCategory={setCategory}
+          />
+        </>
+      )}
 
-      <TodoList
-        visibleTodos={visibleTodos}
-        toggleTodo={toggleTodo}
-        removeTodo={removeTodo}
-        updateTodo={updateTodo}
-        setTodoPriority={setTodoPriority}
-        setDeadline={setDeadline}
-        setCategory={setCategory}
-      />
+      {activeSection === 'create' && (
+        <TodoForm
+          addTodo={handleAddTodo}
+          onCancel={() => setActiveSection('tasks')}
+        />
+      )}
+
+      {activeSection === 'stats' && (
+        <TodoStats stats={stats} />
+      )}
 
       <div
         className="storage-indicator"

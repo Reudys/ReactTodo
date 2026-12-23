@@ -78,6 +78,30 @@ main {
   font-size: 1rem;
 }
 
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.app-nav-button {
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.app-nav-button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .stats-dashboard {
   --sd-bg: #FBF6EC;
   --sd-surface: #FFFFFF;
