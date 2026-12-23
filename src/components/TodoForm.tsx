@@ -56,14 +56,6 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo, onCancel }) => {
             onChange={handleChange}
             placeholder="Escribe una tarea..."
           />
-          <button type="submit">
-            Agregar
-          </button>
-          {onCancel && (
-            <button type="button" onClick={onCancel}>
-              Cancelar
-            </button>
-          )}
         </div>
         <select
           id="todo-priority"
@@ -97,6 +89,16 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo, onCancel }) => {
             <option key={c.value} value={c.value}>{c.label}</option>
           ))}
         </select>
+        <div className="form-actions">
+          <button type="submit">
+            Agregar
+          </button>
+          {onCancel && (
+            <button type="button" onClick={onCancel}>
+              Cancelar
+            </button>
+          )}
+        </div>
       </div>
     </form>
   )

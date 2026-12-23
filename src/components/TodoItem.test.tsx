@@ -106,4 +106,48 @@ describe("TodoItem", () => {
       expect(input).toHaveValue("Task 1");
     });
   });
+
+  describe("acciones de la tarea", () => {
+    it("Completar una tarea mediante su botón invoca toggleTodo con el id", () => {
+      const { toggleTodo } = renderTodoItem(baseTodo);
+      fireEvent.click(screen.getByRole("button", { name: "Completar" }));
+      expect(toggleTodo).toHaveBeenCalledWith("todo-1");
+    });
+
+    it("Una tarea pendiente muestra el botón Completar y no Deshacer", () => {
+      renderTodoItem(baseTodo);
+      expect(screen.getByRole("button", { name: "Completar" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Deshacer" })).not.toBeInTheDocument();
+    });
+
+    it("Deshacer una tarea completada invoca toggleTodo con el id", () => {
+      const completedTodo: Todo = { ...baseTodo, completed: true };
+      const { toggleTodo } = renderTodoItem(completedTodo);
+      expect(screen.getByRole("button", { name: "Deshacer" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Deshacer" }));
+      expect(toggleTodo).toHaveBeenCalledWith("todo-1");
+    });
+
+    it("Eliminar una tarea invoca removeTodo con el id", () => {
+      const { removeTodo } = renderTodoItem(baseTodo);
+      fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+      expect(removeTodo).toHaveBeenCalledWith("todo-1");
+    });
+
+    it("Una tarea pendiente muestra el texto sin la clase completed y el botón Completar", () => {
+      renderTodoItem(baseTodo);
+      expect(screen.getByText("Task 1").closest("span.task-text")).not.toHaveClass("completed");
+      expect(screen.getByRole("button", { name: "Completar" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Deshacer" })).not.toBeInTheDocument();
+    });
+
+    it("Una tarea completada muestra el texto con la clase completed y el botón Deshacer", () => {
+      const completedTodo: Todo = { ...baseTodo, completed: true };
+      renderTodoItem(completedTodo);
+      expect(screen.getByText("Task 1").closest("span.task-text")).toHaveClass("completed");
+      expect(screen.getByRole("button", { name: "Deshacer" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
+    });
+  });
 });

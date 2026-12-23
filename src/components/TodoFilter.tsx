@@ -14,18 +14,10 @@ interface TodoFilterProps {
 
 export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, categoryFilter, onCategoryFilterChange, searchQuery, onSearchQueryChange, sortMode, onSortModeChange }) => {
   return (
-    <div style={{ marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+    <div className="todo-filter">
       <button
         onClick={() => onFilterChange('all')}
-        style={{
-          padding: '0.5rem 1rem',
-          background: filter === 'all' ? '#0066cc' : 'transparent',
-          color: filter === 'all' ? 'white' : '#0066cc',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          fontWeight: filter === 'all' ? 'bold' : 'normal',
-        }}
+        className="filter-button"
         aria-label="Ver todas las tareas"
         aria-pressed={filter === 'all'}
       >
@@ -33,15 +25,7 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, 
       </button>
       <button
         onClick={() => onFilterChange('active')}
-        style={{
-          padding: '0.5rem 1rem',
-          background: filter === 'active' ? '#0066cc' : 'transparent',
-          color: filter === 'active' ? 'white' : '#0066cc',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          fontWeight: filter === 'active' ? 'bold' : 'normal',
-        }}
+        className="filter-button"
         aria-label="Ver tareas pendientes"
         aria-pressed={filter === 'active'}
       >
@@ -49,15 +33,7 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, 
       </button>
       <button
         onClick={() => onFilterChange('completed')}
-        style={{
-          padding: '0.5rem 1rem',
-          background: filter === 'completed' ? '#0066cc' : 'transparent',
-          color: filter === 'completed' ? 'white' : '#0066cc',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          fontWeight: filter === 'completed' ? 'bold' : 'normal',
-        }}
+        className="filter-button"
         aria-label="Ver tareas completadas"
         aria-pressed={filter === 'completed'}
       >
@@ -65,6 +41,7 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, 
       </button>
       <select
         aria-label="Filtrar por categoría"
+        className="filter-select"
         value={categoryFilter === 'all' ? 'all' : categoryFilter ?? ''}
         onChange={(e) => {
           const value = e.target.value
@@ -87,17 +64,13 @@ export const TodoFilter: React.FC<TodoFilterProps> = ({ filter, onFilterChange, 
         type="text"
         aria-label="Buscar tareas"
         placeholder="Buscar tareas..."
+        className="filter-input"
         value={searchQuery}
         onChange={(e) => onSearchQueryChange(e.target.value)}
-        style={{
-          padding: '0.5rem 1rem',
-          border: '1px solid #0066cc',
-          borderRadius: '4px',
-          minWidth: '180px',
-        }}
       />
       <select
         aria-label="Ordenar tareas"
+        className="filter-select"
         value={sortMode}
         onChange={(e) => onSortModeChange(e.target.value as SortMode)}
       >
