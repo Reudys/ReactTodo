@@ -1,7 +1,11 @@
+import { useMemo } from 'react'
+
 import { useTodos } from './hooks/useTodos'
+import { computeStats } from './hooks/useStats'
 import { TodoForm } from './components/TodoForm'
 import { TodoList } from './components/TodoList'
 import { TodoFilter } from './components/TodoFilter'
+import { TodoStats } from './components/TodoStats'
 
 function App() {
   const {
@@ -21,9 +25,11 @@ function App() {
     setSearchQuery,
     sortMode,
     setSortMode,
-    pendingCount,
+    todos,
     storageStatus,
   } = useTodos()
+
+  const stats = useMemo(() => computeStats(todos), [todos])
 
   const storageStatusMap = {
     empty: 'Almacenamiento vacío',
@@ -39,12 +45,7 @@ function App() {
         <p>Mi lista de tareas personales</p>
       </header>
 
-      <div className="stats-summary">
-        <div className="stat-card pending">
-          <span className="number">{pendingCount}</span>
-          <span className="label">Tareas pendientes</span>
-        </div>
-      </div>
+      <TodoStats stats={stats} />
 
       <TodoForm addTodo={addTodo} />
 
