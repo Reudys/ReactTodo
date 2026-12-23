@@ -78,39 +78,96 @@ main {
   font-size: 1rem;
 }
 
-.stats-summary {
+.stats-dashboard {
+  --sd-bg: #FBF6EC;
+  --sd-surface: #FFFFFF;
+  --sd-border: #E4D8C4;
+  --sd-text: #4A3B2A;
+  --sd-text-secondary: #8A7A66;
+  --sd-accent: #C98F4E;
+  --sd-bar-track: #EFE7D8;
   width: 100%;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
   padding: 1rem;
   margin-bottom: 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--sd-bg);
+  border: 1px solid var(--sd-border);
   border-radius: 14px;
+}
+
+.stats-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stats-section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sd-text-secondary);
+}
+
+.stats-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
 }
 
 .stat-card {
   padding: 0.75rem;
   text-align: center;
+  background: var(--sd-surface);
+  border: 1px solid var(--sd-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .stat-card .number {
   display: block;
-  color: var(--accent);
-  font-size: 2rem;
+  color: var(--sd-accent);
+  font-size: 1.75rem;
   font-weight: 700;
 }
 
 .stat-card .label {
-  color: var(--text-secondary);
+  color: var(--sd-text-secondary);
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-.stat-card.pending .number {
-  color: var(--accent);
+.stat-card-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--sd-bar-track);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.stat-card-bar-fill {
+  height: 100%;
+  background: var(--sd-accent);
+  border-radius: 999px;
+}
+
+@media (max-width: 900px) {
+  .stats-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .add-task-form {
