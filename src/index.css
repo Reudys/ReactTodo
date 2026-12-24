@@ -103,6 +103,19 @@ main {
   color: #fff;
 }
 
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
 .stats-dashboard {
   --sd-bg: #FBF6EC;
   --sd-surface: #FFFFFF;

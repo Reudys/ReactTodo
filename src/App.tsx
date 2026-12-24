@@ -41,6 +41,8 @@ function App() {
 
   const [activeSection, setActiveSection] = useState<Section>('tasks')
 
+  const activeSectionItem = NAV_ITEMS.find((item) => item.id === activeSection) ?? NAV_ITEMS[0]
+
   const stats = useMemo(() => computeStats(todos), [todos])
 
   const handleAddTodo = (text: string, priority?: Priority, deadline?: string | null, category?: Category) => {
@@ -75,6 +77,10 @@ function App() {
           </button>
         ))}
       </nav>
+
+      <div className="section-divider" aria-hidden="true" />
+
+      <h2 className="section-title">{activeSectionItem.label}</h2>
 
       {activeSection === 'tasks' && (
         <>
