@@ -356,6 +356,17 @@ main {
   color: var(--text);
 }
 
+.filter-select {
+  -moz-appearance: none;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text) 50%),
+    linear-gradient(135deg, var(--text) 50%, transparent 50%);
+  background-size: 6px;
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
+}
+
 .filter-input {
   min-width: 180px;
 }
