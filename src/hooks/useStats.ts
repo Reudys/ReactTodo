@@ -1,4 +1,5 @@
 import type { Todo } from '../types/todo'
+import { isTaskOverdue } from '../lib/deadline'
 
 export interface DailyCount {
   day: string
@@ -109,7 +110,7 @@ export function computeStats(todos: Todo[], today: string = getTodayString()): S
     }
 
     if (!todo.completed && todo.deadline !== null) {
-      if (todo.deadline < today) {
+      if (isTaskOverdue(todo, today)) {
         overdue += 1
       } else if (todo.deadline === today) {
         dueToday += 1

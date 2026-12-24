@@ -99,7 +99,7 @@ describe("Navegación por secciones", () => {
     fireEvent.click(screen.getByRole("button", { name: "Crear" }));
     fireEvent.change(screen.getByLabelText("Nueva tarea"), { target: { value: "Nueva tarea" } });
     fireEvent.click(screen.getByRole("button", { name: "Agregar" }));
-    expect(mock.addTodo).toHaveBeenCalledWith("Nueva tarea", null, null, null);
+    expect(mock.addTodo).toHaveBeenCalledWith("Nueva tarea", null, null, null, null);
     expect(screen.getByLabelText("Buscar tareas")).toBeInTheDocument();
     expect(screen.queryByLabelText("Nueva tarea")).not.toBeInTheDocument();
   });

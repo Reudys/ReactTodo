@@ -649,6 +649,15 @@ main {
   border-radius: 7px;
 }
 
+.task-deadline-hour-input {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
 .task-quitar-deadline {
   padding: 0.25rem 0.5rem;
   border: none;
@@ -661,6 +670,16 @@ main {
 }
 
 .deadline-input {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.deadline-hour-input {
   width: 100%;
   margin-top: 0.75rem;
   padding: 0.8rem 1rem;

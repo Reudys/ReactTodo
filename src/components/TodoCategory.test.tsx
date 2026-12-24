@@ -35,7 +35,7 @@ describe("Categorías en formulario y tarjetas", () => {
     fireEvent.change(categorySelect, { target: { value: "personal" } });
     fireEvent.click(screen.getByRole("button", { name: "Agregar" }));
     expect(addTodo).toHaveBeenCalledTimes(1);
-    expect(addTodo).toHaveBeenCalledWith("Comprar leche", null, null, "personal");
+    expect(addTodo).toHaveBeenCalledWith("Comprar leche", null, null, null, "personal");
   });
 
   it("La tarjeta muestra la etiqueta de la categoría", () => {

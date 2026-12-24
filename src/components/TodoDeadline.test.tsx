@@ -36,7 +36,7 @@ describe("Fechas límite en formulario y tarjetas", () => {
     fireEvent.change(dateInput, { target: { value: "2026-12-25" } });
     fireEvent.click(screen.getByRole("button", { name: "Agregar" }));
     expect(addTodo).toHaveBeenCalledTimes(1);
-    expect(addTodo).toHaveBeenCalledWith("Comprar leche", null, "2026-12-25", null);
+    expect(addTodo).toHaveBeenCalledWith("Comprar leche", null, "2026-12-25", null, null);
   });
 
   it("La tarjeta muestra la fecha límite con formato DD/MM/YYYY", () => {

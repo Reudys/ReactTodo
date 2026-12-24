@@ -45,8 +45,8 @@ function App() {
 
   const stats = useMemo(() => computeStats(todos), [todos])
 
-  const handleAddTodo = (text: string, priority?: Priority, deadline?: string | null, category?: Category) => {
-    addTodo(text, priority, deadline, category)
+  const handleAddTodo = (text: string, priority?: Priority, deadline?: string | null, deadlineHour?: string | null, category?: Category) => {
+    addTodo(text, priority, deadline, deadlineHour ?? null, category)
     setActiveSection('tasks')
   }
 

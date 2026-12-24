@@ -20,5 +20,6 @@ export interface Todo {
   createdAt: number
   priority: Priority
   deadline: string | null
+  deadlineHour?: string | null
   category: Category
 }

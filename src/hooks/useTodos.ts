@@ -41,6 +41,9 @@ function isTodo(obj: unknown): obj is Todo {
   if ('deadline' in obj) {
     if (!isValidDeadline((obj as { deadline: unknown }).deadline)) return false
   }
+  if ('deadlineHour' in obj) {
+    if (!isValidDeadlineHour((obj as { deadlineHour: unknown }).deadlineHour)) return false
+  }
   if ('category' in obj) {
     if (!isValidCategory((obj as { category: unknown }).category)) return false
   }
@@ -58,6 +61,18 @@ function isValidDeadline(value: unknown): value is string | null {
   const [year, month, day] = value.split('-').map(Number)
   const date = new Date(Date.UTC(year, month - 1, day))
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+}
+
+/**
+ * Valida que el deadlineHour sea null o una cadena "HH:mm"
+ * que represente una hora real (rechaza formatos incorrectos y horas inexistentes).
+ */
+function isValidDeadlineHour(value: unknown): value is string | null {
+  if (value === null) return true
+  if (typeof value !== 'string') return false
+  if (!/^\d{2}:\d{2}$/.test(value)) return false
+  const [h, m] = value.split(':').map(Number)
+  return h >= 0 && h <= 23 && m >= 0 && m <= 59
 }
 
 /**
@@ -199,11 +214,12 @@ export interface UseTodosReturn {
   todos: Todo[]
   filter: Filter
   setFilter: (newFilter: Filter) => void
-  addTodo: (text: string, priority?: Priority, deadline?: string | null, category?: Category) => void
+  addTodo: (text: string, priority?: Priority, deadline?: string | null, deadlineHour?: string | null, category?: Category) => void
   toggleTodo: (id: string) => void
   removeTodo: (id: string) => void
   setTodoPriority: (id: string, priority: Priority) => void
   setDeadline: (id: string, deadline: string | null) => void
+  setDeadlineHour: (id: string, deadlineHour: string | null) => void
   setCategory: (id: string, category: Category) => void
   updateTodo: (id: string, text: string) => void
   visibleTodos: Todo[]
@@ -254,10 +270,12 @@ export function useTodos(): UseTodosReturn {
   const [sortMode, setSortMode] = useState<SortMode>('original')
 
   // Add todo: marca hay cambios sin guardar y actualiza la lista
-  const addTodo = useCallback((text: string, priority: Priority = null, deadline: string | null = null, category: Category = null) => {
+  const addTodo = useCallback((text: string, priority: Priority = null, deadline: string | null = null, deadlineHour: string | null = null, category: Category = null) => {
     if (!text.trim()) return
     if (priority !== null && priority !== 'low' && priority !== 'medium' && priority !== 'high') return
     if (!isValidDeadline(deadline)) return
+    if (deadline === null && deadlineHour !== null) return
+    if (!isValidDeadlineHour(deadlineHour)) return
     if (!isValidCategory(category)) return
     const newTodo: Todo = {
       id: crypto.randomUUID(),
@@ -266,6 +284,7 @@ export function useTodos(): UseTodosReturn {
       createdAt: Date.now(),
       priority,
       deadline,
+      deadlineHour,
       category,
     }
     setState(prev => ({
@@ -341,6 +360,7 @@ export function useTodos(): UseTodosReturn {
     }))
   }, [state.todos])
 
+
   // Set priority: marca cambios sin guardar y actualiza únicamente la propiedad priority
   // Rechaza valores de prioridad inválidos y no hace nada si el ID no existe
   const setTodoPriority = useCallback((id: string, priority: Priority) => {
@@ -383,7 +403,30 @@ export function useTodos(): UseTodosReturn {
     // 4. Actualiza únicamente la propiedad deadline, conservando el resto de la tarea
     setState(prev => ({
       ...prev,
-      todos: prev.todos.map((t) => (t.id === id ? { ...t, deadline } : t)),
+      todos: prev.todos.map((t) => (t.id === id ? { ...t, deadline, deadlineHour: deadline === null ? null : (t.deadlineHour ?? null) } : t)),
+    }))
+  }, [state.todos])
+
+  // Set deadlineHour: marca cambios sin guardar y actualiza únicamente la propiedad deadlineHour
+  // Rechaza valores de deadlineHour inválidos y no hace nada si el ID no existe
+  const setDeadlineHour = useCallback((id: string, deadlineHour: string | null) => {
+    // 1. Valida el deadlineHour
+    if (!isValidDeadlineHour(deadlineHour)) {
+      // deadlineHour inválida: retorna inmediatamente, sin cambios
+      return
+    }
+    // 2. Comprueba si el ID existe y tiene fecha límite
+    const todo = state.todos.find((t: Todo) => t.id === id)
+    if (!todo || todo.deadline === null) {
+      // ID no encontrado o sin fecha límite: retorna inmediatamente
+      return
+    }
+    // 3. Si existe y el deadlineHour es válido, establece dirtyRef.current = true
+    dirtyRef.current = true
+    // 4. Actualiza únicamente la propiedad deadlineHour, conservando el resto de la tarea
+    setState(prev => ({
+      ...prev,
+      todos: prev.todos.map((t) => (t.id === id ? { ...t, deadlineHour } : t)),
     }))
   }, [state.todos])
 
@@ -472,6 +515,7 @@ export function useTodos(): UseTodosReturn {
     removeTodo,
     setTodoPriority,
     setDeadline,
+    setDeadlineHour,
     setCategory,
     updateTodo,
     visibleTodos,

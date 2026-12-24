@@ -4,7 +4,7 @@ import type { Priority, Category } from '../types/todo'
 import { CATEGORIES } from '../types/todo'
 
 interface TodoFormProps {
-  addTodo: (text: string, priority?: Priority, deadline?: string | null, category?: Category) => void
+  addTodo: (text: string, priority?: Priority, deadline?: string | null, deadlineHour?: string | null, category?: Category) => void
   onCancel?: () => void
 }
 
@@ -12,6 +12,7 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo, onCancel }) => {
   const [text, setText] = React.useState<string>('')
   const [priority, setPriority] = React.useState<Priority>(null)
   const [deadline, setDeadline] = React.useState<string>('')
+  const [deadlineHour, setDeadlineHour] = React.useState<string>('')
   const [category, setCategory] = React.useState<Category>(null)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -20,6 +21,13 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo, onCancel }) => {
 
   const handleDeadlineChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDeadline(e.target.value)
+    if (e.target.value === '') {
+      setDeadlineHour('')
+    }
+  }
+
+  const handleDeadlineHourChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setDeadlineHour(e.target.value)
   }
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -35,10 +43,11 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo, onCancel }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!text.trim()) return
-    addTodo(text, priority, deadline === '' ? null : deadline, category)
+    addTodo(text, priority, deadline === '' ? null : deadline, deadlineHour === '' ? null : deadlineHour, category)
     setText('')
     setPriority(null)
     setDeadline('')
+    setDeadlineHour('')
     setCategory(null)
   }
 
@@ -77,6 +86,15 @@ export const TodoForm: React.FC<TodoFormProps> = ({ addTodo, onCancel }) => {
           value={deadline}
           onChange={handleDeadlineChange}
         />
+        {deadline !== '' && (
+          <input
+            type="time"
+            className="deadline-hour-input"
+            aria-label="Hora límite"
+            value={deadlineHour}
+            onChange={handleDeadlineHourChange}
+          />
+        )}
         <select
           id="todo-category"
           className="priority-select"

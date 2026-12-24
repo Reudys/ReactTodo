@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { renderHook, act, cleanup } from "@testing-library/react";
 import { computeStats } from "./useStats";
 import { useTodos } from "./useTodos";
@@ -7,6 +7,7 @@ import type { Todo } from "../types/todo";
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.useRealTimers();
 });
 
 const makeTodo = (overrides: Partial<Todo>): Todo => ({
@@ -138,6 +139,34 @@ describe("computeStats", () => {
       expect(stats.overdue).toBe(0);
       expect(stats.dueToday).toBe(0);
       expect(stats.upcoming).toBe(1);
+    });
+
+    it("tarea de hoy con hora límite pasada se cuenta como vencida", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-25T19:00:00"));
+      const todos = [makeTodo({ id: "1", deadline: "2026-12-25", deadlineHour: "18:00" })];
+      const stats = computeStats(todos, "2026-12-25");
+      expect(stats.overdue).toBe(1);
+      expect(stats.dueToday).toBe(0);
+      expect(stats.upcoming).toBe(0);
+    });
+
+    it("tarea de hoy con hora límite futura se cuenta como que vence hoy", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-25T19:00:00"));
+      const todos = [makeTodo({ id: "1", deadline: "2026-12-25", deadlineHour: "20:00" })];
+      const stats = computeStats(todos, "2026-12-25");
+      expect(stats.overdue).toBe(0);
+      expect(stats.dueToday).toBe(1);
+      expect(stats.upcoming).toBe(0);
+    });
+
+    it("tarea de hoy sin hora se cuenta como que vence hoy", () => {
+      const todos = [makeTodo({ id: "1", deadline: "2026-12-25" })];
+      const stats = computeStats(todos, "2026-12-25");
+      expect(stats.overdue).toBe(0);
+      expect(stats.dueToday).toBe(1);
+      expect(stats.upcoming).toBe(0);
     });
 
     it("tareas completadas con fechas límite pasadas no cuentan como vencidas", () => {

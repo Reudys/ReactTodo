@@ -33,7 +33,7 @@ describe("Prioridades en formulario y tarjetas", () => {
     fireEvent.change(select, { target: { value: "high" } });
     fireEvent.click(screen.getByRole("button", { name: "Agregar" }));
     expect(addTodo).toHaveBeenCalledTimes(1);
-    expect(addTodo).toHaveBeenCalledWith("Comprar leche", "high", null, null);
+    expect(addTodo).toHaveBeenCalledWith("Comprar leche", "high", null, null, null);
   });
 
   it("El indicador visual corresponde al nivel asignado (baja)", () => {

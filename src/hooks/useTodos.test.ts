@@ -352,6 +352,20 @@ describe("useTodos", () => {
       expect(data.version).toBe(1);
       expect(data.todos).toHaveLength(2);
     });
+
+    it("F6: updateTodo conserva la hora límite", async () => {
+      const { result } = renderHook(() => useTodos());
+      await act(async () => {
+        result.current.addTodo("Task 1", null, "2026-12-25", "18:00");
+      });
+      const id = result.current.todos[0].id;
+      await act(async () => {
+        result.current.updateTodo(id, "Nueva descripción");
+      });
+      expect(result.current.todos[0].text).toBe("Nueva descripción");
+      expect(result.current.todos[0].deadline).toBe("2026-12-25");
+      expect(result.current.todos[0].deadlineHour).toBe("18:00");
+    });
   });
 
   describe("G. Prioridades", () => {
@@ -656,6 +670,124 @@ describe("useTodos", () => {
       expect(result.current.storageStatus).toBe("invalid");
       expect(result.current.todos).toEqual([]);
     });
+    it("H12: Crear una tarea con fecha y hora límite", async () => {
+      const { result } = renderHook(() => useTodos());
+      await act(async () => {
+        result.current.addTodo("Task 1", null, "2026-12-25", "18:00");
+      });
+      expect(result.current.todos[0].deadline).toBe("2026-12-25");
+      expect(result.current.todos[0].deadlineHour).toBe("18:00");
+    });
+
+    it("H13: Modificar la hora límite de una tarea existente", async () => {
+      const { result } = renderHook(() => useTodos());
+      await act(async () => {
+        result.current.addTodo("Task 1", null, "2026-12-25");
+      });
+      const id = result.current.todos[0].id;
+      await act(async () => {
+        result.current.setDeadlineHour(id, "18:00");
+      });
+      expect(result.current.todos[0].deadlineHour).toBe("18:00");
+    });
+
+    it("H14: Quitar la fecha también quita la hora límite", async () => {
+      const { result } = renderHook(() => useTodos());
+      await act(async () => {
+        result.current.addTodo("Task 1", null, "2026-12-25", "18:00");
+      });
+      const id = result.current.todos[0].id;
+      await act(async () => {
+        result.current.setDeadline(id, null);
+      });
+      expect(result.current.todos[0].deadline).toBe(null);
+      expect(result.current.todos[0].deadlineHour).toBe(null);
+    });
+
+    it("H15: Persistir la hora límite en localStorage", async () => {
+      const { result } = renderHook(() => useTodos());
+      await act(async () => {
+        result.current.addTodo("Task 1", null, "2026-12-25", "18:00");
+      });
+      const raw = localStorage.getItem("todos-v1");
+      expect(raw).not.toBeNull();
+      const data = JSON.parse(raw as string);
+      expect(data.version).toBe(1);
+      expect(data.todos[0].deadlineHour).toBe("18:00");
+    });
+
+    it("H16: Rechazar un formato incorrecto en setDeadlineHour", () => {
+      const seededTodos = [
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+      ];
+      localStorage.setItem(
+        "todos-v1",
+        JSON.stringify({ version: 1, todos: seededTodos }),
+      );
+      const { result } = renderHook(() => useTodos());
+      result.current.setDeadlineHour("1", "25:00");
+      expect(result.current.todos).toEqual(seededTodos);
+    });
+
+    it("H17: Carga una tarea antigua sin hora", () => {
+      const oldTodos = [
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: "2026-12-25", category: null },
+      ];
+      localStorage.setItem(
+        "todos-v1",
+        JSON.stringify({ version: 1, todos: oldTodos }),
+      );
+      const { result } = renderHook(() => useTodos());
+      expect(result.current.storageStatus).toBe("valid");
+      expect(result.current.todos[0].deadlineHour).toBeUndefined();
+    });
+
+    it("H18: Rechazar una hora sin fecha", async () => {
+      const { result } = renderHook(() => useTodos());
+      await act(async () => {
+        result.current.addTodo("Task 1", null, null, "18:00");
+      });
+      expect(result.current.todos).toEqual([]);
+    });
+
+    it("H14a: Cambiar la fecha conserva la hora", async () => {
+      const { result } = renderHook(() => useTodos());
+      await act(async () => {
+        result.current.addTodo("Task 1", null, "2026-12-25", "18:00");
+      });
+      const id = result.current.todos[0].id;
+      await act(async () => {
+        result.current.setDeadline(id, "2026-12-26");
+      });
+      expect(result.current.todos[0].deadline).toBe("2026-12-26");
+      expect(result.current.todos[0].deadlineHour).toBe("18:00");
+    });
+
+    it("H19: Carga una tarea con deadlineHour desde localStorage", () => {
+      const storedTodos = [
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: "2026-12-25", deadlineHour: "18:00", category: null },
+      ];
+      localStorage.setItem(
+        "todos-v1",
+        JSON.stringify({ version: 1, todos: storedTodos }),
+      );
+      const { result } = renderHook(() => useTodos());
+      expect(result.current.storageStatus).toBe("valid");
+      expect(result.current.todos[0].deadlineHour).toBe("18:00");
+    });
+
+    it("H20: Carga una tarea con deadlineHour inválida marca storageStatus 'invalid'", () => {
+      const storedTodos = [
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: "2026-12-25", deadlineHour: "25:00", category: null },
+      ];
+      localStorage.setItem(
+        "todos-v1",
+        JSON.stringify({ version: 1, todos: storedTodos }),
+      );
+      const { result } = renderHook(() => useTodos());
+      expect(result.current.storageStatus).toBe("invalid");
+      expect(result.current.todos).toEqual([]);
+    });
   });
 
   describe("I. Eliminación", () => {
@@ -681,7 +813,7 @@ describe("useTodos", () => {
     it("J1: Crear una tarea con categoría", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "trabajo");
+        result.current.addTodo("Task 1", null, null, null, "trabajo");
       });
       expect(result.current.todos[0].category).toBe("trabajo");
     });
@@ -697,7 +829,7 @@ describe("useTodos", () => {
     it("J3: Modificar la categoría de una tarea", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "trabajo");
+        result.current.addTodo("Task 1", null, null, null, "trabajo");
       });
       const id = result.current.todos[0].id;
       await act(async () => {
@@ -709,7 +841,7 @@ describe("useTodos", () => {
     it("J4: Asignar null a la categoría", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "hogar");
+        result.current.addTodo("Task 1", null, null, null, "hogar");
       });
       const id = result.current.todos[0].id;
       await act(async () => {
@@ -721,7 +853,7 @@ describe("useTodos", () => {
     it("J5: Rechazar una categoría inválida al crear", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "foo" as unknown as Category);
+        result.current.addTodo("Task 1", null, null, null, "foo" as unknown as Category);
       });
       expect(result.current.todos).toEqual([]);
     });
@@ -742,7 +874,7 @@ describe("useTodos", () => {
     it("J7: Persistir la categoría en localStorage", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "estudios");
+        result.current.addTodo("Task 1", null, null, null, "estudios");
       });
       const raw = localStorage.getItem("todos-v1");
       expect(raw).not.toBeNull();
@@ -780,10 +912,10 @@ describe("useTodos", () => {
     it("J10: Filtrar por categoría Trabajo", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "trabajo");
+        result.current.addTodo("Task 1", null, null, null, "trabajo");
       });
       await act(async () => {
-        result.current.addTodo("Task 2", null, null, "personal");
+        result.current.addTodo("Task 2", null, null, null, "personal");
       });
       await act(async () => {
         result.current.setCategoryFilter("trabajo");
@@ -794,10 +926,10 @@ describe("useTodos", () => {
     it("J11: Filtro de todas las categorías muestra todas", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "trabajo");
+        result.current.addTodo("Task 1", null, null, null, "trabajo");
       });
       await act(async () => {
-        result.current.addTodo("Task 2", null, null, "personal");
+        result.current.addTodo("Task 2", null, null, null, "personal");
       });
       expect(result.current.categoryFilter).toBe("all");
       expect(result.current.visibleTodos).toHaveLength(2);
@@ -806,13 +938,13 @@ describe("useTodos", () => {
     it("J12: Combinación con filtro de estado Pendientes + categoría Trabajo", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "trabajo");
+        result.current.addTodo("Task 1", null, null, null, "trabajo");
       });
       await act(async () => {
         result.current.toggleTodo(result.current.todos[0].id);
       });
       await act(async () => {
-        result.current.addTodo("Task 2", null, null, "trabajo");
+        result.current.addTodo("Task 2", null, null, null, "trabajo");
       });
       await act(async () => {
         result.current.setCategoryFilter("trabajo");
@@ -824,7 +956,7 @@ describe("useTodos", () => {
     it("J13: Conservación de texto, prioridad y deadline al cambiar categoría", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", "high", "2026-12-25", "trabajo");
+        result.current.addTodo("Task 1", "high", "2026-12-25", null, "trabajo");
       });
       const id = result.current.todos[0].id;
       await act(async () => {
@@ -839,10 +971,10 @@ describe("useTodos", () => {
     it("J14: Filtrar por cada categoría", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("T1", null, null, "trabajo");
-        result.current.addTodo("T2", null, null, "personal");
-        result.current.addTodo("T3", null, null, "estudios");
-        result.current.addTodo("T4", null, null, "hogar");
+        result.current.addTodo("T1", null, null, null, "trabajo");
+        result.current.addTodo("T2", null, null, null, "personal");
+        result.current.addTodo("T3", null, null, null, "estudios");
+        result.current.addTodo("T4", null, null, null, "hogar");
       });
       const expected: Record<string, string[]> = {
         trabajo: ["T1"],
@@ -861,13 +993,13 @@ describe("useTodos", () => {
     it("J15: Combinación con filtro de estado Completadas + categoría Trabajo", async () => {
       const { result } = renderHook(() => useTodos());
       await act(async () => {
-        result.current.addTodo("Task 1", null, null, "trabajo");
+        result.current.addTodo("Task 1", null, null, null, "trabajo");
       });
       await act(async () => {
         result.current.toggleTodo(result.current.todos[0].id);
       });
       await act(async () => {
-        result.current.addTodo("Task 2", null, null, "trabajo");
+        result.current.addTodo("Task 2", null, null, null, "trabajo");
       });
       await act(async () => {
         result.current.setCategoryFilter("trabajo");
