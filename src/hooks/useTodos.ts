@@ -222,6 +222,7 @@ export interface UseTodosReturn {
   setDeadlineHour: (id: string, deadlineHour: string | null) => void
   setCategory: (id: string, category: Category) => void
   updateTodo: (id: string, text: string) => void
+  saveTodo: (id: string, draft: Todo) => boolean
   visibleTodos: Todo[]
   pendingCount: number
   categoryFilter: Category | 'all'
@@ -360,6 +361,38 @@ export function useTodos(): UseTodosReturn {
     }))
   }, [state.todos])
 
+  // Save todo: aplica todos los campos editables de una tarea en una sola operación
+  // Valida el ID, el texto, la prioridad, la categoría, la fecha y la hora
+  // La hora solo puede existir cuando la fecha no es null
+  const saveTodo = useCallback((id: string, draft: Todo): boolean => {
+    // Normaliza la hora: una tarea antigua sin "deadlineHour" se trata como null
+    const deadlineHour = draft.deadlineHour ?? null
+    // 1. Comprueba si el ID existe ANTES de llamar a setState
+    const todoExists = state.todos.some((t: Todo) => t.id === id)
+    if (!todoExists) {
+      return false
+    }
+    // 2. Valida el texto: rechaza vacío o compuesto únicamente por espacios
+    const trimmed = draft.text.trim()
+    if (!trimmed) return false
+    // 3. Valida la prioridad
+    if (draft.priority !== null && draft.priority !== 'low' && draft.priority !== 'medium' && draft.priority !== 'high') return false
+    // 4. Valida la categoría
+    if (!isValidCategory(draft.category)) return false
+    // 5. Valida la fecha
+    if (!isValidDeadline(draft.deadline)) return false
+    // 6. La hora solo puede existir cuando la fecha existe
+    if (draft.deadline === null && deadlineHour !== null) return false
+    // 7. Valida la hora si existe
+    if (!isValidDeadlineHour(deadlineHour)) return false
+    // 8. Si todo es válido, actualiza todos los campos de una sola operación
+    dirtyRef.current = true
+    setState(prev => ({
+      ...prev,
+      todos: prev.todos.map((t) => (t.id === id ? { ...t, text: trimmed, priority: draft.priority, category: draft.category, deadline: draft.deadline, deadlineHour: deadlineHour } : t)),
+    }))
+    return true
+  }, [state.todos])
 
   // Set priority: marca cambios sin guardar y actualiza únicamente la propiedad priority
   // Rechaza valores de prioridad inválidos y no hace nada si el ID no existe
@@ -518,6 +551,7 @@ export function useTodos(): UseTodosReturn {
     setDeadlineHour,
     setCategory,
     updateTodo,
+    saveTodo,
     visibleTodos,
     categoryFilter,
     setCategoryFilter,

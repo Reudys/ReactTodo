@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { renderHook, cleanup, act } from "@testing-library/react";
+import { renderHook, cleanup, act, render, screen, fireEvent } from "@testing-library/react";
+import { createElement } from "react";
 import { useTodos } from "../hooks/useTodos";
-import type { Priority, Category } from "../types/todo";
+import { TodoItem } from "../components/TodoItem";
+import type { Priority, Category, Todo } from "../types/todo";
 
 describe("useTodos", () => {
   beforeEach(() => {
@@ -1226,6 +1228,236 @@ describe("useTodos", () => {
         result.current.setSortMode("recent");
       });
       expect(result.current.visibleTodos.map((t) => t.text)).toEqual(["Task 1"]);
+    });
+  });
+
+  describe("L. Guardado completo de tareas (saveTodo)", () => {
+    const baseTodo: Todo = {
+      id: "1",
+      text: "Task 1",
+      completed: false,
+      createdAt: 1000,
+      priority: null,
+      deadline: null,
+      category: null,
+    };
+
+    const seedStorage = (todos: Todo[]) => {
+      localStorage.setItem("todos-v1", JSON.stringify({ version: 1, todos }));
+    };
+
+    it("L1: saveTodo actualiza los campos editables y conserva id, createdAt y completed", () => {
+      seedStorage([{ ...baseTodo, completed: true }]);
+      const { result } = renderHook(() => useTodos());
+      let ok: boolean | undefined;
+      act(() => {
+        ok = result.current.saveTodo("1", {
+          id: "1",
+          text: "Task 1 editada",
+          completed: false,
+          createdAt: 999,
+          priority: "high",
+          deadline: "2026-12-25",
+          deadlineHour: "18:00",
+          category: "trabajo",
+        });
+      });
+      expect(ok).toBe(true);
+      expect(result.current.todos[0]).toEqual({
+        id: "1",
+        text: "Task 1 editada",
+        completed: true,
+        createdAt: 1000,
+        priority: "high",
+        deadline: "2026-12-25",
+        deadlineHour: "18:00",
+        category: "trabajo",
+      });
+    });
+
+    it("L2: saveTodo no modifica las demás tareas", () => {
+      seedStorage([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+        { id: "2", text: "Task 2", completed: false, createdAt: 2000, priority: "low", deadline: null, category: "personal" },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      let ok: boolean | undefined;
+      act(() => {
+        ok = result.current.saveTodo("1", { ...baseTodo, text: "Task 1 editada" });
+      });
+      expect(ok).toBe(true);
+      expect(result.current.todos[0]).toEqual({
+        id: "1",
+        text: "Task 1 editada",
+        completed: false,
+        createdAt: 1000,
+        priority: null,
+        deadline: null,
+        deadlineHour: null,
+        category: null,
+      });
+      expect(result.current.todos[1]).toEqual({
+        id: "2",
+        text: "Task 2",
+        completed: false,
+        createdAt: 2000,
+        priority: "low",
+        deadline: null,
+        category: "personal",
+      });
+    });
+
+    it("L3: Los cambios terminan persistidos en localStorage", () => {
+      seedStorage([baseTodo]);
+      const { result } = renderHook(() => useTodos());
+      act(() => {
+        result.current.saveTodo("1", { ...baseTodo, text: "Task 1 editada" });
+      });
+      const raw = localStorage.getItem("todos-v1");
+      expect(raw).not.toBeNull();
+      const data = JSON.parse(raw as string);
+      expect(data.version).toBe(1);
+      expect(data.todos).toHaveLength(1);
+      expect(data.todos[0]).toEqual({
+        id: "1",
+        text: "Task 1 editada",
+        completed: false,
+        createdAt: 1000,
+        priority: null,
+        deadline: null,
+        deadlineHour: null,
+        category: null,
+      });
+    });
+
+    it("L4: Un borrador inválido no modifica el estado ni produce escrituras", () => {
+      seedStorage([baseTodo]);
+      const original = localStorage.getItem("todos-v1");
+      const { result } = renderHook(() => useTodos());
+      const invalidDrafts: Todo[] = [
+        { ...baseTodo, text: "   " },
+        { ...baseTodo, priority: "urgent" as unknown as Priority },
+        { ...baseTodo, category: "invalid" as unknown as Category },
+        { ...baseTodo, deadline: "2026-13-01" },
+        { ...baseTodo, deadline: null, deadlineHour: "18:00" },
+        { ...baseTodo, deadline: "2026-12-25", deadlineHour: "25:00" },
+      ];
+      for (const draft of invalidDrafts) {
+        let ok: boolean | undefined;
+        act(() => {
+          ok = result.current.saveTodo("1", draft);
+        });
+        expect(ok).toBe(false);
+      }
+      expect(result.current.todos).toEqual([baseTodo]);
+      expect(localStorage.getItem("todos-v1")).toBe(original);
+    });
+
+    it("L5: Un ID inexistente no modifica el estado ni produce escrituras", () => {
+      seedStorage([baseTodo]);
+      const original = localStorage.getItem("todos-v1");
+      const { result } = renderHook(() => useTodos());
+      let ok: boolean | undefined;
+      act(() => {
+        ok = result.current.saveTodo("id-inexistente", { ...baseTodo, text: "Cualquier texto" });
+      });
+      expect(ok).toBe(false);
+      expect(result.current.todos).toEqual([baseTodo]);
+      expect(localStorage.getItem("todos-v1")).toBe(original);
+    });
+
+    it("L6: Una tarea antigua sin deadlineHour puede guardarse", () => {
+      seedStorage([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: null, category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      let ok: boolean | undefined;
+      act(() => {
+        ok = result.current.saveTodo("1", {
+          id: "1",
+          text: "Task 1",
+          completed: false,
+          createdAt: 1000,
+          priority: null,
+          deadline: null,
+          category: null,
+        });
+      });
+      expect(ok).toBe(true);
+      expect(result.current.todos[0]).toEqual({
+        id: "1",
+        text: "Task 1",
+        completed: false,
+        createdAt: 1000,
+        priority: null,
+        deadline: null,
+        deadlineHour: null,
+        category: null,
+      });
+    });
+
+    it("L7: Una tarea con fecha y deadlineHour ausente también puede guardarse", () => {
+      seedStorage([
+        { id: "1", text: "Task 1", completed: false, createdAt: 1000, priority: null, deadline: "2026-12-25", category: null },
+      ]);
+      const { result } = renderHook(() => useTodos());
+      let ok: boolean | undefined;
+      act(() => {
+        ok = result.current.saveTodo("1", {
+          id: "1",
+          text: "Task 1",
+          completed: false,
+          createdAt: 1000,
+          priority: null,
+          deadline: "2026-12-25",
+          category: null,
+        });
+      });
+      expect(ok).toBe(true);
+      expect(result.current.todos[0]).toEqual({
+        id: "1",
+        text: "Task 1",
+        completed: false,
+        createdAt: 1000,
+        priority: null,
+        deadline: "2026-12-25",
+        deadlineHour: null,
+        category: null,
+      });
+    });
+  });
+
+  describe("M. Integración con TodoItem usando el hook real", () => {
+    it("M1: Editar y cancelar no modifica el estado ni genera escrituras en localStorage", () => {
+      const seedTodo: Todo = {
+        id: "1",
+        text: "Task 1",
+        completed: false,
+        createdAt: 1000,
+        priority: null,
+        deadline: null,
+        category: null,
+      };
+      localStorage.setItem("todos-v1", JSON.stringify({ version: 1, todos: [seedTodo] }));
+      const original = localStorage.getItem("todos-v1");
+      const { result } = renderHook(() => useTodos());
+      const todo = result.current.todos[0];
+      render(
+        createElement(TodoItem, {
+          todo,
+          toggleTodo: result.current.toggleTodo,
+          removeTodo: result.current.removeTodo,
+          saveTodo: result.current.saveTodo,
+        })
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+      const input = screen.getByLabelText("Editar texto de la tarea");
+      fireEvent.change(input, { target: { value: "Texto modificado" } });
+      fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+      expect(screen.getByText("Task 1")).toBeTruthy();
+      expect(screen.queryByLabelText("Editar texto de la tarea")).toBeNull();
+      expect(result.current.todos).toEqual([seedTodo]);
+      expect(localStorage.getItem("todos-v1")).toBe(original);
     });
   });
 });

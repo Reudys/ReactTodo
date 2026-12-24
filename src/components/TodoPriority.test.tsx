@@ -13,8 +13,24 @@ const baseTodo: Todo = {
   createdAt: 1000,
   priority: null,
   deadline: null,
+  deadlineHour: null,
   category: null,
 };
+
+function renderTodoItem(todo: Todo) {
+  const toggleTodo = vi.fn();
+  const removeTodo = vi.fn();
+  const saveTodo = vi.fn(() => true);
+  render(
+    <TodoItem
+      todo={todo}
+      toggleTodo={toggleTodo}
+      removeTodo={removeTodo}
+      saveTodo={saveTodo}
+    />
+  );
+  return { toggleTodo, removeTodo, saveTodo };
+}
 
 describe("Prioridades en formulario y tarjetas", () => {
   it("El selector del formulario comienza en sin prioridad", () => {
@@ -37,98 +53,44 @@ describe("Prioridades en formulario y tarjetas", () => {
   });
 
   it("El indicador visual corresponde al nivel asignado (baja)", () => {
-    render(
-      <TodoItem
-        todo={{ ...baseTodo, priority: "low" }}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    renderTodoItem({ ...baseTodo, priority: "low" });
     expect(screen.getByText("Baja", { selector: "span.task-priority-indicator" })).toBeInTheDocument();
   });
 
   it("El indicador visual corresponde al nivel asignado (media)", () => {
-    render(
-      <TodoItem
-        todo={{ ...baseTodo, priority: "medium" }}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    renderTodoItem({ ...baseTodo, priority: "medium" });
     expect(screen.getByText("Media", { selector: "span.task-priority-indicator" })).toBeInTheDocument();
   });
 
   it("El indicador visual muestra 'Sin prioridad' cuando priority es null", () => {
-    render(
-      <TodoItem
-        todo={baseTodo}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    renderTodoItem(baseTodo);
     expect(screen.getByText("Sin prioridad", { selector: "span.task-priority-indicator" })).toBeInTheDocument();
   });
 
   it("El indicador visual corresponde al nivel asignado (alta)", () => {
-    render(
-      <TodoItem
-        todo={{ ...baseTodo, priority: "high" }}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    renderTodoItem({ ...baseTodo, priority: "high" });
     expect(screen.getByText("Alta", { selector: "span.task-priority-indicator" })).toBeInTheDocument();
   });
 
   it("Cambiar la prioridad de una tarea existente a null", () => {
-    const setTodoPriority = vi.fn();
-    render(
-      <TodoItem
-        todo={{ ...baseTodo, priority: "high" }}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={setTodoPriority}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    const { saveTodo } = renderTodoItem({ ...baseTodo, priority: "high" });
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     const select = screen.getByLabelText("Prioridad de la tarea: Task 1");
     fireEvent.change(select, { target: { value: "" } });
-    expect(setTodoPriority).toHaveBeenCalledWith("todo-1", null);
+    expect(saveTodo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(saveTodo).toHaveBeenCalledTimes(1);
+    expect(saveTodo).toHaveBeenCalledWith("todo-1", expect.objectContaining({ priority: null }));
   });
 
   it("El control de la tarjeta permite modificar la prioridad", () => {
-    const setTodoPriority = vi.fn();
-    render(
-      <TodoItem
-        todo={baseTodo}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={setTodoPriority}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    const { saveTodo } = renderTodoItem(baseTodo);
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     const select = screen.getByLabelText("Prioridad de la tarea: Task 1");
     fireEvent.change(select, { target: { value: "high" } });
-    expect(setTodoPriority).toHaveBeenCalledWith("todo-1", "high");
+    expect(saveTodo).not.toHaveBeenCalled();
+    expect((select as HTMLSelectElement).value).toBe("high");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(saveTodo).toHaveBeenCalledWith("todo-1", expect.objectContaining({ priority: "high" }));
   });
 });

@@ -23,10 +23,7 @@ function App() {
     addTodo,
     toggleTodo,
     removeTodo,
-    updateTodo,
-    setTodoPriority,
-    setDeadline,
-    setCategory,
+    saveTodo,
     filter,
     setFilter,
     categoryFilter,
@@ -99,10 +96,7 @@ function App() {
             visibleTodos={visibleTodos}
             toggleTodo={toggleTodo}
             removeTodo={removeTodo}
-            updateTodo={updateTodo}
-            setTodoPriority={setTodoPriority}
-            setDeadline={setDeadline}
-            setCategory={setCategory}
+            saveTodo={saveTodo}
           />
         </>
       )}

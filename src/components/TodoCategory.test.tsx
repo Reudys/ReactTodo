@@ -13,8 +13,24 @@ const baseTodo: Todo = {
   createdAt: 1000,
   priority: null,
   deadline: null,
+  deadlineHour: null,
   category: null,
 };
+
+function renderTodoItem(todo: Todo) {
+  const toggleTodo = vi.fn();
+  const removeTodo = vi.fn();
+  const saveTodo = vi.fn(() => true);
+  render(
+    <TodoItem
+      todo={todo}
+      toggleTodo={toggleTodo}
+      removeTodo={removeTodo}
+      saveTodo={saveTodo}
+    />
+  );
+  return { toggleTodo, removeTodo, saveTodo };
+}
 
 describe("Categorías en formulario y tarjetas", () => {
   it("El selector del formulario incluye las categorías y «Sin categoría»", () => {
@@ -39,68 +55,34 @@ describe("Categorías en formulario y tarjetas", () => {
   });
 
   it("La tarjeta muestra la etiqueta de la categoría", () => {
-    render(
-      <TodoItem
-        todo={{ ...baseTodo, category: "trabajo" }}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    renderTodoItem({ ...baseTodo, category: "trabajo" });
     expect(screen.getByText("Trabajo", { selector: "span.task-category-indicator" })).toBeInTheDocument();
   });
 
   it("La tarjeta muestra «Sin categoría» cuando la categoría es null", () => {
-    render(
-      <TodoItem
-        todo={baseTodo}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={vi.fn()}
-      />
-    );
+    renderTodoItem(baseTodo);
     expect(screen.getByText("Sin categoría", { selector: "span.task-category-indicator" })).toBeInTheDocument();
   });
 
   it("El selector de la tarjeta permite cambiar la categoría", () => {
-    const setCategory = vi.fn();
-    render(
-      <TodoItem
-        todo={baseTodo}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={setCategory}
-      />
-    );
+    const { saveTodo } = renderTodoItem(baseTodo);
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     const select = screen.getByLabelText("Categoría de la tarea: Task 1");
     fireEvent.change(select, { target: { value: "estudios" } });
-    expect(setCategory).toHaveBeenCalledWith("todo-1", "estudios");
+    expect(saveTodo).not.toHaveBeenCalled();
+    expect((select as HTMLSelectElement).value).toBe("estudios");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(saveTodo).toHaveBeenCalledWith("todo-1", expect.objectContaining({ category: "estudios" }));
   });
 
   it("El selector de la tarjeta permite volver a null", () => {
-    const setCategory = vi.fn();
-    render(
-      <TodoItem
-        todo={{ ...baseTodo, category: "hogar" }}
-        toggleTodo={vi.fn()}
-        removeTodo={vi.fn()}
-        updateTodo={vi.fn()}
-        setTodoPriority={vi.fn()}
-        setDeadline={vi.fn()}
-        setCategory={setCategory}
-      />
-    );
+    const { saveTodo } = renderTodoItem({ ...baseTodo, category: "hogar" });
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     const select = screen.getByLabelText("Categoría de la tarea: Task 1");
     fireEvent.change(select, { target: { value: "" } });
-    expect(setCategory).toHaveBeenCalledWith("todo-1", null);
+    expect(saveTodo).not.toHaveBeenCalled();
+    expect((select as HTMLSelectElement).value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(saveTodo).toHaveBeenCalledWith("todo-1", expect.objectContaining({ category: null }));
   });
 });

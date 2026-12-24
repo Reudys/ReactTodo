@@ -1,17 +1,14 @@
-import type { Todo, Priority, Category } from '../types/todo'
+import type { Todo } from '../types/todo'
 import { TodoItem } from './TodoItem'
 
 interface TodoListProps {
   visibleTodos: Todo[]
   toggleTodo: (id: string) => void
   removeTodo: (id: string) => void
-  updateTodo: (id: string, text: string) => void
-  setTodoPriority: (id: string, priority: Priority) => void
-  setDeadline: (id: string, deadline: string | null) => void
-  setCategory: (id: string, category: Category) => void
+  saveTodo: (id: string, draft: Todo) => boolean
 }
 
-export const TodoList: React.FC<TodoListProps> = ({ visibleTodos, toggleTodo, removeTodo, updateTodo, setTodoPriority, setDeadline, setCategory }) => {
+export const TodoList: React.FC<TodoListProps> = ({ visibleTodos, toggleTodo, removeTodo, saveTodo }) => {
   if (visibleTodos.length === 0) {
     return <p className="empty-state">No hay tareas. Agrega tu primera tarea arriba.</p>
   }
@@ -24,10 +21,7 @@ export const TodoList: React.FC<TodoListProps> = ({ visibleTodos, toggleTodo, re
           todo={todo}
           toggleTodo={toggleTodo}
           removeTodo={removeTodo}
-          updateTodo={updateTodo}
-          setTodoPriority={setTodoPriority}
-          setDeadline={setDeadline}
-          setCategory={setCategory}
+          saveTodo={saveTodo}
         />
       ))}
     </ul>
