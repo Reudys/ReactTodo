@@ -546,6 +546,11 @@ main {
     width: 100%;
   }
 
+  .filter-input,
+  .filter-select {
+    width: 100%;
+  }
+
   .task-item {
     align-items: flex-start;
     flex-direction: column;
@@ -645,6 +650,7 @@ main {
 .task-deadline {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.25rem;
 }
