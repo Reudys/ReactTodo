@@ -357,6 +357,7 @@ main {
 }
 
 .filter-select {
+  min-width: 230px;
   -moz-appearance: none;
   appearance: none;
   background-image:
